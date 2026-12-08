@@ -1,17 +1,22 @@
-type adbroot, domain, coredomain;
 type adbroot_exec, exec_type, file_type, system_file_type;
 
-init_daemon_domain(adbroot)
+# adb_root is only shipped on debuggable builds (PRODUCT_PACKAGES_DEBUG);
+# keep its domain out of user builds so u:r:adbroot:s0 doesn't exist there.
+userdebug_or_eng(`
+    type adbroot, domain, coredomain;
 
-binder_use(adbroot)
-binder_service(adbroot)
-add_service(adbroot, adbroot_service)
+    init_daemon_domain(adbroot)
 
-allow adbroot package_native_service:service_manager find;
-binder_call(adbroot, system_server)
+    binder_use(adbroot)
+    binder_service(adbroot)
+    add_service(adbroot, adbroot_service)
 
-allow adbroot adbroot_data_file:dir rw_dir_perms;
-allow adbroot adbroot_data_file:file create_file_perms;
+    allow adbroot package_native_service:service_manager find;
+    binder_call(adbroot, system_server)
 
-set_prop(adbroot, shell_prop)
-set_prop(adbroot, ctl_adbd_prop)
+    allow adbroot adbroot_data_file:dir rw_dir_perms;
+    allow adbroot adbroot_data_file:file create_file_perms;
+
+    set_prop(adbroot, shell_prop)
+    set_prop(adbroot, ctl_adbd_prop)
+')
